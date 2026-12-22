@@ -1,0 +1,1 @@
+{"name":"tolbachat-api","type":"module","scripts":{"dev":"node --watch --env-file=.env src/server.js"},"dependencies":{"@supabase/supabase-js":"^2","bcrypt":"^5","cors":"^2","express":"^5","express-rate-limit":"^7","express-validator":"^7","jsonwebtoken":"^9"},"allowScripts":{"bcrypt@5.1.1":true}}
