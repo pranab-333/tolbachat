@@ -6,7 +6,7 @@ import orderRoutes from './routes/orderRoutes.js';
 import { onError } from './middleware/index.js';
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL }), express.json());
+app.use(cors({ origin: process.env.CLIENT_URL }), express.json({ limit: '500kb' }));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60e3, limit: 30 }), authRoutes);
 app.use('/api/groups', orderRoutes);
 app.use(onError);
