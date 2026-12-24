@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Routes, Route, Navigate, NavLink } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import Auth from './pages/Auth.jsx';
+import Admin from './pages/Admin.jsx';
 import MyOrders from './pages/shopkeeper/MyOrders.jsx';
 import GroupOrders from './pages/shopkeeper/GroupOrders.jsx';
 import Cart from './pages/shopkeeper/Cart.jsx';
@@ -13,6 +14,7 @@ const paths = {
   cart: 'M3 4h2l3 11h10l3-8H6M9 20h.01M18 20h.01',
   orders: 'M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10',
   buyers: 'M16 20v-2a4 4 0 00-8 0v2M12 10a3 3 0 100-6 3 3 0 000 6z',
+  admin: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z',
   logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
 };
 
@@ -22,18 +24,20 @@ const Icon = ({ name }) => (
   </svg>
 );
 
+const roles = { shopkeeper: 'Shopkeeper', wholesaler: 'Wholesaler', admin: 'Admin' };
+
 export default function App() {
   const { user, save } = useAuth();
   const [open, setOpen] = useState(window.innerWidth > 640);
   const [showInfo, setShowInfo] = useState(false);
 
-  const links = [['/', 'deals', 'Deals']];
+  const isAdmin = user?.role === 'admin';
+  const links = isAdmin ? [['/admin', 'admin', 'Admin']] : [['/', 'deals', 'Deals']];
   if (user?.role === 'shopkeeper') links.push(['/cart', 'cart', 'Cart'], ['/my-orders', 'orders', 'My orders']);
   if (user?.role === 'wholesaler') links.push(['/buyers', 'buyers', 'Buyer list']);
   const item = `flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${open ? '' : 'justify-center'}`;
   const quiet = 'text-gray-300 hover:bg-white/10 hover:text-white';
   const name = user?.name || 'My account';
-  const role = user?.role === 'wholesaler' ? 'Wholesaler' : 'Shopkeeper';
 
   return (
     <div className="flex min-h-screen">
@@ -77,7 +81,7 @@ export default function App() {
               {open && (
                 <span className="min-w-0 text-left">
                   <span className="block truncate text-white">{name}</span>
-                  <span className="block text-xs text-gray-400">{role}</span>
+                  <span className="block text-xs text-gray-400">{roles[user.role]}</span>
                 </span>
               )}
             </button>
@@ -90,7 +94,8 @@ export default function App() {
 
       <main className="mx-auto w-full min-w-0 max-w-4xl p-6">
         <Routes>
-          <Route path="/" element={user ? <GroupOrders /> : <Navigate to="/login" />} />
+          <Route path="/" element={!user ? <Navigate to="/login" /> : isAdmin ? <Navigate to="/admin" /> : <GroupOrders />} />
+          <Route path="/admin" element={isAdmin ? <Admin /> : <Navigate to="/" />} />
           <Route path="/cart" element={user?.role === 'shopkeeper' ? <Cart /> : <Navigate to="/" />} />
           <Route path="/my-orders" element={user?.role === 'shopkeeper' ? <MyOrders /> : <Navigate to="/" />} />
           <Route path="/buyers" element={user?.role === 'wholesaler' ? <Buyers /> : <Navigate to="/" />} />

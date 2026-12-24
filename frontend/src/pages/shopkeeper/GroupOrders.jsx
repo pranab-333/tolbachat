@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext.jsx';
 import GroupOrderCard from '../../components/shopkeeper/GroupOrderCard.jsx';
@@ -11,11 +10,6 @@ export default function GroupOrders() {
   const [search, setSearch] = useState('');
   const load = () => api.get('/groups').then((r) => setGroups(r.data)).catch(() => setGroups([]));
   useEffect(() => { load(); }, []);
-  const join = async (id, qty) => {
-    await api.post(`/groups/${id}/join`, { qty });
-    toast.success('Joined');
-    load();
-  };
   const seller = user.role === 'wholesaler';
   const shown = groups?.filter((g) => g.product.name.toLowerCase().includes(search.trim().toLowerCase()));
   return (
@@ -27,7 +21,9 @@ export default function GroupOrders() {
       {!groups && <p>Loading deals…</p>}
       {groups?.length === 0 && <p>No deals to show yet.</p>}
       {groups?.length > 0 && shown.length === 0 && <p>No deal matches your search.</p>}
-      {shown?.map((g) => <GroupOrderCard key={g.id} group={g} canJoin={!seller} onJoin={join} />)}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {shown?.map((g) => <GroupOrderCard key={g.id} group={g} canJoin={!seller} />)}
+      </div>
     </>
   );
 }

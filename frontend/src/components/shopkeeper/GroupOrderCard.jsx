@@ -8,32 +8,38 @@ export default function GroupOrderCard({ group, canJoin }) {
   const [qty, setQty] = useState(1);
   const { product: p, joined_qty, target_qty, deadline } = group;
   const left = target_qty - joined_qty;
-  const closed = new Date(deadline) < new Date();
-  const status = left <= 0 ? 'Filled' : closed ? 'Closed' : 'Open';
-  const color = { Open: 'bg-green-100 text-green-800', Filled: 'bg-blue-100 text-blue-800', Closed: 'bg-gray-200 text-gray-700' }[status];
-  const add = (e) => {
-    e.preventDefault();
-    addToCart(user, { id: group.id, name: p.name, unit: p.unit, price: Number(p.group_price), qty: Number(qty) });
-  };
+  const time = new Date(deadline) - new Date();
+  const days = Math.ceil(time / 864e5);
+  const status = left <= 0 ? 'Filled' : time < 0 ? 'Closed' : 'Open';
+  const color = { Open: 'bg-green-600', Filled: 'bg-blue-600', Closed: 'bg-gray-500' }[status];
+  const message = status === 'Open' ? `${left} more needed · ${days} ${days === 1 ? 'day' : 'days'} left`
+    : status === 'Filled' ? 'Group is full' : 'This deal has closed';
+  const off = Math.round((1 - p.group_price / p.retail_price) * 100);
+  const step = (n) => setQty(Math.min(left, Math.max(1, qty + n)));
+  const add = () => addToCart(user, { id: group.id, name: p.name, unit: p.unit, price: Number(p.group_price), qty });
+
   return (
-    <article className="my-4 overflow-hidden rounded-2xl bg-white shadow-md sm:flex">
-      {p.image_url
-        ? <img src={p.image_url} alt={p.name} className="h-48 w-full object-cover sm:h-auto sm:w-56" />
-        : <div className="flex h-48 w-full items-center justify-center bg-gray-100 text-5xl sm:h-auto sm:w-56">🛍️</div>}
-      <div className="flex-1 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="text-xl font-bold">{p.name}, {p.unit}</h2>
-          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${color}`}>{status}</span>
-        </div>
-        <p className="text-sm text-gray-600">{p.wholesaler.name}, {p.wholesaler.area}. {closed ? 'Closed' : 'Closes'} {new Date(deadline).toLocaleDateString('en-GB')}.</p>
-        <p className="my-2"><strong className="text-2xl">{rs(p.group_price)}</strong> <s className="text-gray-500">{rs(p.retail_price)}</s> <span className="font-semibold text-green-700">Save {rs(p.retail_price - p.group_price)}</span></p>
-        <progress className="h-2 w-full accent-marigold" value={joined_qty} max={target_qty} />
-        <p className="text-sm">{left > 0 ? `${joined_qty} of ${target_qty} filled, ${left} left` : 'Group full'}</p>
+    <article className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
+      <div className="relative flex h-40 items-center justify-center bg-gray-50">
+        {p.image_url
+          ? <img src={p.image_url} alt={p.name} className="h-full w-full object-contain p-3" />
+          : <span className="text-6xl font-extrabold uppercase text-gray-300">{p.name[0]}</span>}
+        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold text-white ${color}`}>{status}</span>
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h2 className="text-lg font-bold capitalize">{p.name}</h2>
+        <p className="text-sm text-gray-500">{p.unit} · {p.wholesaler.name}, {p.wholesaler.area}</p>
+        <p className="mt-2"><strong className="text-2xl">{rs(p.group_price)}</strong> <s className="text-gray-400">{rs(p.retail_price)}</s> <span className="text-sm font-semibold text-green-700">{off}% off</span></p>
+        <p className="mt-1 text-sm text-gray-700">{message}</p>
         {canJoin && status === 'Open' && (
-          <form className="mt-3 flex gap-2" onSubmit={add}>
-            <input aria-label="Quantity" className="field !w-24" type="number" min="1" max={left} value={qty} onChange={(e) => setQty(e.target.value)} />
-            <button className="btn">Add to cart</button>
-          </form>
+          <div className="mt-auto flex items-center gap-2 pt-3">
+            <div className="flex items-center rounded-lg border">
+              <button className="h-10 w-8 text-xl" onClick={() => step(-1)} aria-label="Less">−</button>
+              <span className="w-8 text-center font-semibold">{qty}</span>
+              <button className="h-10 w-8 text-xl" onClick={() => step(1)} aria-label="More">+</button>
+            </div>
+            <button className="btn flex-1" onClick={add}>Add to cart</button>
+          </div>
         )}
       </div>
     </article>
